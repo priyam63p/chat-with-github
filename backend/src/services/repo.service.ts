@@ -28,12 +28,33 @@ export const indexingService = async (data: indexingServiceI) => {
     chunkSize: 1000,
     chunkOverlap: 200,
   });
-  const chunks = await splitter.splitDocuments(documents);
+  //   const chunks = await splitter.splitDocuments(documents);
   // console.log("Chunks:",chunks)
-   console.log("Chunks:",chunks.length)
+  //    console.log("Chunks:",chunks.length)
 
-  if (!chunks || chunks.length === 0) {
-    throw new Error("No code chunks generated from repository to index.");
+  //   if (!chunks || chunks.length === 0) {
+  //     throw new Error("No code chunks generated from repository to index.");
+  //   }
+
+  const rawChunks = await splitter.splitDocuments(documents);
+
+  const chunks = rawChunks.filter(
+    (doc) =>
+      typeof doc.pageContent === "string" && doc.pageContent.trim().length > 0
+  );
+
+  console.log(
+    "Raw chunks:",
+    rawChunks.length,
+    "| Valid chunks:",
+    chunks.length
+  );
+
+  if (chunks.length === 0) {
+    throw new AppError(
+      "No non-empty code chunks found to index in repository.",
+      400
+    );
   }
   //create index
   const indexName = await createPineconIndex(folderName);
@@ -48,6 +69,15 @@ export const indexingService = async (data: indexingServiceI) => {
     model: "gemini-embedding-001",
   });
 
+  const sampleVectors = await embeddings.embedDocuments(
+    chunks.map((c) => c.pageContent)
+  );
+  console.log(
+    "Vectors count:",
+    sampleVectors.length,
+    "First dim:",
+    sampleVectors[0]?.length
+  );
   //Connect to your PINECONE Index
 
   const pinecone = new Pinecone();
@@ -57,6 +87,13 @@ export const indexingService = async (data: indexingServiceI) => {
     pineconeIndex: index,
     maxConcurrency: 5,
   });
+
+  let indexDescription = await pinecone.describeIndex(indexName);
+    while (!indexDescription.status?.ready) {
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  indexDescription = await pinecone.describeIndex(indexName);
+}
+
   const isRepoWorkspaceExist = await RepoWorkspace.findOne({ userId: userId });
   let repoWorkspaceId;
   if (isRepoWorkspaceExist) {

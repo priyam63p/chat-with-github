@@ -1,11 +1,12 @@
 import mongoose,{Schema, Types} from "mongoose";
-interface repoWorksapce{
+interface repoWorksapceI{
+    // _id:Types.ObjectId,
     userId:string,
     repoSessions:Types.ObjectId[]
 }
 
 
-const repoWorksapceSchema=new mongoose.Schema<repoWorksapce>({
+const repoWorksapceSchema=new mongoose.Schema<repoWorksapceI>({
     userId:{
         type:String,
         required:[true,"userId is required"]

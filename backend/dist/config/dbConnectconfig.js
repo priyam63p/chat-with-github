@@ -21,7 +21,7 @@ const dbConnect = () => __awaiter(void 0, void 0, void 0, function* () {
             console.log("MONGODB_URI not found");
             process.exit(1);
         }
-        mongoose_1.default.connect(MONGODB_URI);
+        yield mongoose_1.default.connect(MONGODB_URI);
         console.log("DB connected successfully");
     }
     catch (error) {

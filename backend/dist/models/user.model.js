@@ -15,9 +15,11 @@ const userSchema = new mongoose_1.default.Schema({
         type: String,
         trim: true,
         unique: true,
+        required: true
     },
     password: {
         type: String,
+        required: true
     }
 }, { timestamps: true });
 exports.User = mongoose_1.default.model("User", userSchema);

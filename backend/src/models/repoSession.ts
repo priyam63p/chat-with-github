@@ -4,7 +4,7 @@ interface repoSessionI{
     repoMessages:Types.ObjectId[],
     repoWorkSpaceId:string,
     repoSessionName:string,
-    _id:string
+    _id:String
 }
 
 
@@ -15,7 +15,7 @@ const repoSessionSchema=new mongoose.Schema<repoSessionI>({
     },
     repoMessages:[{
         type:Schema.Types.ObjectId,
-        ref:"Reposession"
+        ref:"RepoMessage"
     }],
     repoWorkSpaceId:{
         type:String,

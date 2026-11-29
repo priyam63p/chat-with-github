@@ -13,8 +13,10 @@ export const signupService=async (data:{email:string,password:string,fullName:st
     const newUser=await User.create({
         fullName:fullName,
         email:email,
-        password:password
+        password:hashPassword
     })
+
+    newUser.password=undefined!
     return newUser
 }
 
@@ -41,8 +43,9 @@ export const loginService=async (data:{email:string,password:string})=>{
             expiresIn:"1y"
         })
         const userDetails=Object.create(isUserExist)
-        userDetails.token=token
-        return userDetails
+        // userDetails.token=token;
+        userDetails.password=undefined
+        return {userDetails,token}
 
     }else{
         throw new AppError("Password not matched",400)

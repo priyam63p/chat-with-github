@@ -8,10 +8,14 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createPineconIndex = createPineconIndex;
 const pinecone_1 = require("@pinecone-database/pinecone");
 const AppError_1 = require("./AppError");
+const promises_1 = __importDefault(require("node:fs/promises"));
 const PINECONE_API_KEY = process.env.PINECONE_API_KEY;
 if (!PINECONE_API_KEY) {
     throw new AppError_1.AppError("Pinecone API key is missing", 400);
@@ -19,7 +23,7 @@ if (!PINECONE_API_KEY) {
 const pc = new pinecone_1.Pinecone({
     apiKey: PINECONE_API_KEY
 });
-function createPineconIndex(indexName) {
+function createPineconIndex(indexName, directory) {
     return __awaiter(this, void 0, void 0, function* () {
         var _a;
         try {
@@ -37,7 +41,7 @@ function createPineconIndex(indexName) {
                 throw new AppError_1.AppError(`Index "${pineconeIndexName}" already exists`, 400);
             }
             yield pc.createIndex({
-                name: pineconeIndexName,
+                name: indexName,
                 dimension: 3072,
                 metric: 'cosine',
                 spec: {
@@ -51,6 +55,10 @@ function createPineconIndex(indexName) {
             return pineconeIndexName;
         }
         catch (error) {
+            yield promises_1.default.rm(directory, {
+                recursive: true,
+                force: true
+            });
             console.log("Error occur during creating index:->", error);
             throw new AppError_1.AppError(`Error occur during creating index:->`, 400);
         }

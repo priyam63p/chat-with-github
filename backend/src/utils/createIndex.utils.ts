@@ -1,6 +1,6 @@
  import { Pinecone } from "@pinecone-database/pinecone";
  import { AppError } from "./AppError";
-
+import fs from "node:fs/promises"
  const PINECONE_API_KEY=process.env.PINECONE_API_KEY
  if(!PINECONE_API_KEY){
     throw new AppError("Pinecone API key is missing",400)
@@ -10,7 +10,7 @@
     apiKey:PINECONE_API_KEY
  })
 
-export async function createPineconIndex(indexName:string) {
+export async function createPineconIndex(indexName:string,directory:string) {
     try{
         const pineconeIndexName=indexName
             .toLowerCase()
@@ -47,6 +47,11 @@ export async function createPineconIndex(indexName:string) {
     return pineconeIndexName
 
     }catch(error){
+
+        await fs.rm(directory,{
+        recursive:true,
+        force:true
+                  })
         console.log("Error occur during creating index:->",error)
         throw new AppError(`Error occur during creating index:->`,400)
     }

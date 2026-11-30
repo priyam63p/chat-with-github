@@ -107,6 +107,10 @@ const loadRepository = (directory) => __awaiter(void 0, void 0, void 0, function
                 }));
             }
             catch (error) {
+                yield promises_1.default.rm(directory, {
+                    recursive: true,
+                    force: true
+                });
                 throw new AppError_1.AppError(`Error reading ${fullPath}:->${error}`, 400);
             }
         }

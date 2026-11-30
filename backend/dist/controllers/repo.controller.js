@@ -8,11 +8,18 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.indexingController = void 0;
+exports.queryController = exports.indexingController = void 0;
 const AppError_1 = require("../utils/AppError");
+const crypto_1 = __importDefault(require("crypto"));
 const repo_service_1 = require("../services/repo.service");
+const promises_1 = __importDefault(require("node:fs/promises"));
 const indexingController = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const cryptoId = crypto_1.default.randomUUID();
+    const folderName = "repo-" + cryptoId;
     try {
         // console.log("Hi")
         const { repositoryLink, userId } = req.body;
@@ -26,12 +33,53 @@ const indexingController = (req, res, next) => __awaiter(void 0, void 0, void 0,
         if (!repolink.endsWith(".git")) {
             throw new Error("Repository link is invalid");
         }
-        const indexingServiceCall = yield (0, repo_service_1.indexingService)({ repolink, userId });
+        const indexingServiceCall = yield (0, repo_service_1.indexingService)({
+            repolink,
+            userId,
+            folderName,
+        });
+        yield promises_1.default.rm(`./workspace/${folderName}`, {
+            recursive: true,
+            force: true,
+        });
         // console.log("Hi")
+        res.status(201).json({
+            success: true,
+            message: "Repo seassion created successfully",
+            data: indexingServiceCall,
+        });
+    }
+    catch (error) {
+        yield promises_1.default.rm(`./workspace/${folderName}`, {
+            recursive: true,
+            force: true,
+        });
+        console.log(error);
+        next(error);
+    }
+});
+exports.indexingController = indexingController;
+const queryController = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        //fetch data
+        const { userId, question, indexName } = req.body;
+        if (!userId || !question || !indexName) {
+            throw new AppError_1.AppError("Please give input", 400);
+        }
+        const queryServiceCall = yield (0, repo_service_1.queryService)({
+            userId,
+            question,
+            indexName,
+        });
+        res.status(200).json({
+            success: true,
+            message: "Ok",
+            data: queryServiceCall,
+        });
     }
     catch (error) {
         console.log(error);
         next(error);
     }
 });
-exports.indexingController = indexingController;
+exports.queryController = queryController;

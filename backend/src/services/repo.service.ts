@@ -139,7 +139,7 @@ Your only job is to read the user's first message and output a short title for t
     userId: userId,
     repoWorkSpaceId: String(repoWorkspaceId),
     repoSessionName,
-    _id: folderName,
+    indexName: folderName,
   });
 
   const updateWorkspace=await RepoWorkspace.findByIdAndUpdate(repoWorkspaceId,{
@@ -152,6 +152,7 @@ interface queryServiceI {
   userId: string;
   question: string;
   indexName: string;
+  repoSessionId:string
 }
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
@@ -160,7 +161,7 @@ if (!GEMINI_API_KEY) {
 }
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 export const queryService = async (data: queryServiceI) => {
-  const { userId, question, indexName } = data;
+  const { userId, question, indexName ,repoSessionId} = data;
 
   const chatHistory = [];
 
@@ -236,7 +237,7 @@ ${contextText}
   const newRepoMessage=await RepoMessage.create({
     userQuestion:question,
     llmResponse:answer,
-    repoSessionId:indexName,
+    repoSessionId:repoSessionId,
     userId:userId
   })
 
@@ -246,3 +247,28 @@ ${contextText}
 
   return answer;
 };
+
+
+interface getAllRepoSessionI{
+  userId:string
+}
+
+export const getAllRepoSessionsService=async(data:getAllRepoSessionI)=>{
+  const {userId}=data;
+  const repoWorkspace=await RepoWorkspace.findOne({userId:userId}).populate("repoSessions")
+  return repoWorkspace
+}
+
+interface getAllRepoMessageI{
+  repoSessionId:string
+}
+
+interface getAllRepoSessionI{
+  userId:string
+}
+export const getAllRepoMessageService=async (data:getAllRepoMessageI)=>{
+  const {repoSessionId}=data;
+  const getAllRepoMessages=await RepoSession.findById(repoSessionId).populate("repoMessages")
+
+  return getAllRepoMessages
+}

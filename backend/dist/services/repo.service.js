@@ -9,7 +9,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.queryService = exports.indexingService = void 0;
+exports.getAllRepoSessionsService = exports.queryService = exports.indexingService = void 0;
 const textsplitters_1 = require("@langchain/textsplitters");
 const createIndex_utils_1 = require("../utils/createIndex.utils");
 const gitClone_1 = require("../utils/gitClone");
@@ -199,3 +199,9 @@ ${contextText}
     return answer;
 });
 exports.queryService = queryService;
+const getAllRepoSessionsService = (data) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = data;
+    const repoWorkspace = yield repoWorkspace_1.RepoWorkspace.findOne({ userId: userId });
+    return repoWorkspace;
+});
+exports.getAllRepoSessionsService = getAllRepoSessionsService;

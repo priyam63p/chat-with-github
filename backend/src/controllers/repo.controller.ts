@@ -4,7 +4,12 @@ import { error, log } from "node:console";
 import crypto from "crypto";
 import { cloneRepository } from "../utils/gitClone";
 import { loadRepository } from "../utils/loadRepository.utils";
-import { indexingService, queryService } from "../services/repo.service";
+import {
+  getAllRepoMessageService,
+  getAllRepoSessionsService,
+  indexingService,
+  queryService,
+} from "../services/repo.service";
 import { apiSuccessResponse } from "../types/auth.type";
 import fs from "node:fs/promises";
 
@@ -40,7 +45,7 @@ export const indexingController = async (
     await fs.rm(`./workspace/${folderName}`, {
       recursive: true,
       force: true,
-    })
+    });
     // console.log("Hi")
     res.status(201).json({
       success: true,
@@ -65,8 +70,8 @@ export const queryController = async (
 ): Promise<void> => {
   try {
     //fetch data
-    const { userId, question, indexName } = req.body;
-    if (!userId || !question || !indexName) {
+    const { userId, question, indexName, repoSessionId } = req.body;
+    if (!userId || !question || !indexName || !repoSessionId) {
       throw new AppError("Please give input", 400);
     }
 
@@ -74,6 +79,7 @@ export const queryController = async (
       userId,
       question,
       indexName,
+      repoSessionId,
     });
 
     res.status(200).json({
@@ -81,6 +87,60 @@ export const queryController = async (
       message: "Ok",
       data: queryServiceCall,
     } as apiSuccessResponse<typeof queryServiceCall>);
+  } catch (error) {
+    console.log(error);
+    next(error);
+  }
+};
+
+export const getAllRepoSessions = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    //fetch_data
+    const { userId } = req.body;
+    //validation
+    if (!userId) {
+      throw new AppError("Something went wrong", 400);
+    }
+
+    const getAllRepoSessionsServiceCall = await getAllRepoSessionsService({
+      userId: userId,
+    });
+    res.status(200).json({
+      success: true,
+      message: "Al repo seassion fetch successsfullyl",
+      data: getAllRepoSessionsServiceCall,
+    } as apiSuccessResponse<typeof getAllRepoSessionsServiceCall>);
+  } catch (error) {
+    console.log(error);
+    next(error);
+  }
+};
+
+export const getAllRepoMessageConroller = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { repoSessionId } = req.body;
+
+    if (!repoSessionId) {
+      throw new AppError("Something went wrong", 400);
+    }
+
+    const getAllRepoMessageServiceCall = await getAllRepoMessageService({
+      repoSessionId: repoSessionId,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Successfully frtched all repo messages",
+      data: getAllRepoMessageServiceCall,
+    } as apiSuccessResponse<typeof getAllRepoMessageServiceCall>);
   } catch (error) {
     console.log(error);
     next(error);

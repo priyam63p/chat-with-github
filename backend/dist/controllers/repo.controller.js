@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.queryController = exports.indexingController = void 0;
+exports.getAllRepoSessions = exports.queryController = exports.indexingController = void 0;
 const AppError_1 = require("../utils/AppError");
 const crypto_1 = __importDefault(require("crypto"));
 const repo_service_1 = require("../services/repo.service");
@@ -83,3 +83,16 @@ const queryController = (req, res, next) => __awaiter(void 0, void 0, void 0, fu
     }
 });
 exports.queryController = queryController;
+const getAllRepoSessions = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        //fetch_data
+        const { userId } = req.body;
+        //validation
+        if (!userId) {
+            throw new AppError_1.AppError("Something went wrong", 400);
+        }
+    }
+    catch (error) {
+    }
+});
+exports.getAllRepoSessions = getAllRepoSessions;

@@ -104,10 +104,6 @@ export const loadRepository = async (directory: string):Promise<Document[]> => {
         );
         
       } catch (error) {
-          await fs.rm(directory,{
-            recursive:true,
-            force:true
-          })
         throw new AppError(`Error reading ${fullPath}:->${error}`,400)
       }
     }

@@ -4,7 +4,8 @@ interface repoSessionI{
     repoMessages:Types.ObjectId[],
     repoWorkSpaceId:string,
     repoSessionName:string,
-    _id:String
+    // _id:String
+    indexName:string
 }
 
 
@@ -24,8 +25,9 @@ const repoSessionSchema=new mongoose.Schema<repoSessionI>({
         type:String,
         required:true
     },
-    _id:{
-        type:String
+    indexName:{
+        type:String,
+        required:true
     }
 },{timestamps:true})
 export const RepoSession=mongoose.model("RepoSession",repoSessionSchema)

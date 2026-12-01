@@ -13,7 +13,7 @@ export const cloneRepository=async (command:string)=>{
         // }
         // return `Repository cloned successfully ${stdout}`
     }catch(error){
-        throw new AppError("Something went wrong",400)
+        throw new AppError("Repository link invalid",400)
     }
 
 }

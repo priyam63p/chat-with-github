@@ -22,7 +22,8 @@ export const indexingController = async (
   const folderName = "repo-" + cryptoId;
   try {
     // console.log("Hi")
-    const { repositoryLink, userId } = req.body;
+    const { repositoryLink} = req.body;
+     const userId=req.user?.userId
     const repolink = repositoryLink.trim();
 
     if (!repolink || !userId) {
@@ -70,7 +71,8 @@ export const queryController = async (
 ): Promise<void> => {
   try {
     //fetch data
-    const { userId, question, indexName, repoSessionId } = req.body;
+    const { question, indexName, repoSessionId } = req.body;
+    const userId = req.user?.userId;
     if (!userId || !question || !indexName || !repoSessionId) {
       throw new AppError("Please give input", 400);
     }
@@ -100,7 +102,7 @@ export const getAllRepoSessions = async (
 ): Promise<void> => {
   try {
     //fetch_data
-    const { userId } = req.body;
+    const userId = req.user?.userId;
     //validation
     if (!userId) {
       throw new AppError("Something went wrong", 400);

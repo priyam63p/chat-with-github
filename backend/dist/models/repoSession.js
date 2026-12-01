@@ -51,8 +51,9 @@ const repoSessionSchema = new mongoose_1.default.Schema({
         type: String,
         required: true
     },
-    _id: {
-        type: String
+    indexName: {
+        type: String,
+        required: true
     }
 }, { timestamps: true });
 exports.RepoSession = mongoose_1.default.model("RepoSession", repoSessionSchema);

@@ -191,7 +191,7 @@ export const queryService = async (data: queryServiceI) => {
   });
 
   const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash",
+    model: "gemini-4-hydrogen",
     contents: chatHistory,
     config: {
       systemInstruction: `You are an intelligent AI assistant specialized in understanding and analyzing GitHub repositories. The user has linked a repository, and relevant excerpts from it (source code, documentation, configs, file paths) are provided below as the repository context.
@@ -241,7 +241,7 @@ ${contextText}
     userId:userId
   })
 
-  const updatedRepoSession=await RepoSession.findByIdAndUpdate(indexName,{
+  const updatedRepoSession=await RepoSession.findByIdAndUpdate(repoSessionId,{
     $push:{repoMessages:newRepoMessage._id}
   })
 

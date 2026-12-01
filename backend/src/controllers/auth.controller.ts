@@ -13,12 +13,15 @@ export const signupController = async (req: Request, res: Response,next:NextFunc
           if(password!==confirmPassword){
             throw new AppError("Password and confirmPassword not matched",400)
         }
+        if(password.length<8){
+            throw new AppError("Password and confirmPassword not matched",400)
+        }
         const signupServiceCall=await signupService({email,fullName,password})
         res.status(201).json({
             success:true,
             message:"Signup successfully",
             data:signupServiceCall,
-        })
+        }as apiSuccessResponse<typeof signupServiceCall>)
     }
   
     catch(error:any){

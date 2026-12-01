@@ -16,7 +16,7 @@ const repoSessionSchema=new mongoose.Schema<repoSessionI>({
     },
     repoMessages:[{
         type:Schema.Types.ObjectId,
-        ref:"RepoMessage"
+        ref:"ReposMessage"
     }],
     repoWorkSpaceId:{
         type:String,

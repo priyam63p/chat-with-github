@@ -28,5 +28,10 @@
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true
+  },
+  "include":["src/**/*.ts","src/**/*.d.ts"],
+  "exclude":["node_modules",".dist"],
+  "ts-node":{
+    "files": true
   }
 }

@@ -13,7 +13,7 @@ const repoWorksapceSchema=new mongoose.Schema<repoWorksapceI>({
     },
     repoSessions:[{
         type:Schema.Types.ObjectId,
-        ref:"Reposession"
+        ref:"RepoSession"
     }]
 },{timestamps:true})
 export const RepoWorkspace=mongoose.model("RepoWorkspace",repoWorksapceSchema)

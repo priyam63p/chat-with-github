@@ -9,7 +9,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getAllRepoSessionsService = exports.queryService = exports.indexingService = void 0;
+exports.getAllRepoMessageService = exports.getAllRepoSessionsService = exports.queryService = exports.indexingService = void 0;
 const textsplitters_1 = require("@langchain/textsplitters");
 const createIndex_utils_1 = require("../utils/createIndex.utils");
 const gitClone_1 = require("../utils/gitClone");
@@ -108,7 +108,7 @@ Your only job is to read the user's first message and output a short title for t
         userId: userId,
         repoWorkSpaceId: String(repoWorkspaceId),
         repoSessionName,
-        _id: folderName,
+        indexName: folderName,
     });
     const updateWorkspace = yield repoWorkspace_1.RepoWorkspace.findByIdAndUpdate(repoWorkspaceId, {
         $push: { repoSessions: newRepoSession._id }
@@ -123,7 +123,7 @@ if (!GEMINI_API_KEY) {
 const ai = new genai_1.GoogleGenAI({ apiKey: GEMINI_API_KEY });
 const queryService = (data) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
-    const { userId, question, indexName } = data;
+    const { userId, question, indexName, repoSessionId } = data;
     const chatHistory = [];
     const standaloneQuestion = question;
     const embeddings = new google_genai_1.GoogleGenerativeAIEmbeddings({
@@ -146,7 +146,7 @@ const queryService = (data) => __awaiter(void 0, void 0, void 0, function* () {
         parts: [{ text: question }],
     });
     const response = yield ai.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: "gemini-4-hydrogen",
         contents: chatHistory,
         config: {
             systemInstruction: `You are an intelligent AI assistant specialized in understanding and analyzing GitHub repositories. The user has linked a repository, and relevant excerpts from it (source code, documentation, configs, file paths) are provided below as the repository context.
@@ -190,7 +190,7 @@ ${contextText}
     const newRepoMessage = yield repoMessage_model_1.RepoMessage.create({
         userQuestion: question,
         llmResponse: answer,
-        repoSessionId: indexName,
+        repoSessionId: repoSessionId,
         userId: userId
     });
     const updatedRepoSession = yield repoSession_1.RepoSession.findByIdAndUpdate(indexName, {
@@ -200,8 +200,14 @@ ${contextText}
 });
 exports.queryService = queryService;
 const getAllRepoSessionsService = (data) => __awaiter(void 0, void 0, void 0, function* () {
-    const userId = data;
-    const repoWorkspace = yield repoWorkspace_1.RepoWorkspace.findOne({ userId: userId });
+    const { userId } = data;
+    const repoWorkspace = yield repoWorkspace_1.RepoWorkspace.findOne({ userId: userId }).populate("repoSessions");
     return repoWorkspace;
 });
 exports.getAllRepoSessionsService = getAllRepoSessionsService;
+const getAllRepoMessageService = (data) => __awaiter(void 0, void 0, void 0, function* () {
+    const { repoSessionId } = data;
+    const getAllRepoMessages = yield repoSession_1.RepoSession.findById(repoSessionId).populate("repoMessages");
+    return getAllRepoMessages;
+});
+exports.getAllRepoMessageService = getAllRepoMessageService;
